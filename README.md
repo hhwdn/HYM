@@ -2,6 +2,8 @@
 
 作者：hhwdn
 
+**新手先看：[一键部署](QUICKSTART.md) · [复制指令给 Muse](MUSE_PROMPT.md) · [新手教程](docs/TUTORIAL.md)**
+
 采集免费/大额优惠资源，价值分排序展示，状态推进、断点续领与已薅记账。
 
 ## 功能

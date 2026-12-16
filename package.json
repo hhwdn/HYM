@@ -1,0 +1,9 @@
+{
+  "name": "hao-yang-mao",
+  "version": "1.0.0",
+  "description": "采集免费/大额优惠资源，价值分排序，状态推进与断点续领记账。",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

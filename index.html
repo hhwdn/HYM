@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>薅羊毛工作台</title><style>:root{--bg:#0b1020;--card:#151b33;--line:#26305a;--txt:#eef1ff;--mut:#9aa6d6;--acc:#f5c542;--acc2:#6ea8ff;--ok:#3ddc97;--bad:#ff6b81}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#24306b,transparent),var(--bg);color:var(--txt)}
+header{padding:22px 18px 8px;max-width:1100px;margin:auto}h1{margin:0;font-size:26px}.sub{color:var(--mut);margin-top:6px;font-size:14px}
+main{max-width:1100px;margin:auto;padding:14px 18px 40px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input,select,textarea{background:#0e1430;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font-size:14px}
+input[type=search]{flex:1;min-width:180px}button{background:#1d2750;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;font-size:14px}
+button:hover{border-color:var(--acc2)}button.gold{background:linear-gradient(135deg,#ffd76a,#f5a623);color:#231a00;font-weight:700;border:none}
+button.on{background:var(--acc2);color:#06122e;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,#182142,#121836);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{margin:0 0 8px;font-size:17px}.meta{color:var(--mut);font-size:13px;line-height:1.7}.tag{display:inline-block;padding:2px 9px;border-radius:999px;background:#22306b;font-size:12px;margin:2px 4px 2px 0}
+.tag.hot{background:#5a3a00;color:#ffd76a}.tag.risk{background:#5a1626;color:#ffb3c0}.tag.ok{background:#0d3d2c;color:#8ff0c8}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row button{flex:1;padding:8px 6px;font-size:13px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px}.stat b{font-size:22px;display:block}.stat span{color:var(--mut);font-size:12px}
+dialog{background:#141b3d;color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(560px,92vw)}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}dialog input,dialog select,dialog textarea{width:100%}
+pre{background:#0a0f26;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:13px;white-space:pre-wrap}
+a{color:var(--acc2)}.empty{color:var(--mut);text-align:center;padding:50px 0}footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.step .n{width:30px;height:30px;border-radius:50%;background:#22306b;display:grid;place-items:center;font-weight:700;flex:none}
+.step.done .n{background:var(--ok);color:#04240f}.step .grow{flex:1}</style></head>
+<body><header><h1>薅羊毛工作台</h1><div class="sub">采集免费/大额优惠资源，价值分排序，状态推进与断点续领记账。</div></header><main>
+<div class="stats" id="stats"></div>
+<div class="bar" id="cats"></div>
+<div class="bar"><input type="search" id="q" placeholder="搜索优惠、来源、关键词…">
+<select id="status"><option value="">全部状态</option><option>在架</option><option>进行中</option><option>已薅</option><option>忽略</option></select>
+<button class="gold" id="add">＋ 添加优惠</button><button id="exp">导出</button><button id="imp">导入</button></div>
+<div class="grid" id="list"></div><div class="empty" id="empty" hidden>暂无符合条件的优惠，点「添加优惠」录入第一条。</div>
+<dialog id="dlg"><form method="dialog" id="form"><h3 id="dlgTitle">添加优惠</h3>
+<label>标题</label><input name="title" required>
+<label>类目</label><select name="cat"><option>AI额度</option><option>算力云服</option><option>域名建站</option><option>软件限免</option><option>赚钱赏金</option><option>生活优惠</option><option>其他</option></select>
+<label>来源</label><input name="source" placeholder="如 官网 / 社区帖子">
+<label>现价 / 原价 / 价值分(0-120)</label><div class="bar"><input name="price" placeholder="免费" style="flex:1"><input name="orig" placeholder="原价" style="flex:1"><input name="score" type="number" value="60" style="width:90px"></div>
+<label>门槛（绑卡/实名/地区等，逗号分隔）</label><input name="gates" placeholder="如 需注册, 不绑卡">
+<label>截止日期</label><input name="deadline" type="date">
+<label>领取链接</label><input name="url" type="url" placeholder="https://">
+<label>介绍（这是啥 / 有什么用 / 风险点）</label><textarea name="intro" rows="3"></textarea>
+<label>卡点 / 下一步（断点续领）</label><input name="checkpoint" placeholder="如 卡在邮箱验证，下一步点验证链接">
+<div class="row"><button value="cancel" formnovalidate>取消</button><button class="gold" id="saveBtn" value="default">保存</button></div>
+</form></dialog></main>
+<footer>开源版 · 数据只存浏览器 localStorage · MIT License</footer>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function store(key,seed){try{const v=JSON.parse(localStorage.getItem(key));if(Array.isArray(v))return v;}catch(e){}return seed;}
+function save(key,v){localStorage.setItem(key,JSON.stringify(v));}
+function exportJSON(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();}
+function importJSON(cb){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{i.files[0].text().then(t=>cb(JSON.parse(t)));};i.click();}
+
+const KEY='deals-v1';let cat='全部',editId=null;
+let items=store(KEY,[
+ {id:1,title:'示例：云服务免费试用额度',cat:'算力云服',source:'示例数据',price:'免费',orig:'',score:88,gates:'需注册,不绑卡',deadline:'',url:'',intro:'新用户试用额度。风险：注意到期自动续费设置。',checkpoint:'',status:'在架'},
+ {id:2,title:'示例：软件限时免费领取',cat:'软件限免',source:'示例数据',price:'¥0',orig:'¥99',score:72,gates:'需注册',deadline:'',url:'',intro:'限时限免，领取后永久可用。',checkpoint:'',status:'在架'}]);
+const CATS=['全部','AI额度','算力云服','域名建站','软件限免','赚钱赏金','生活优惠','其他'];
+function daysLeft(d){if(!d)return null;return Math.ceil((new Date(d)-Date.now())/864e5);}
+function render(){
+ $('#cats').innerHTML=CATS.map(c=>`<button data-cat="${c}" class="${c===cat?'on':''}">${c}</button>`).join('');
+ $$('#cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;render();});
+ const st=s=>items.filter(i=>i.status===s).length;
+ $('#stats').innerHTML=[['在架',st('在架')],['进行中',st('进行中')],['已薅',st('已薅')],['全部',items.length]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ const q=$('#q').value.trim(),sf=$('#status').value;
+ const list=items.filter(i=>(cat==='全部'||i.cat===cat)&&(!sf||i.status===sf)&&(!q||JSON.stringify(i).includes(q)))
+   .sort((a,b)=>b.score-a.score);
+ $('#empty').hidden=list.length>0;
+ $('#list').innerHTML=list.map(i=>{const d=daysLeft(i.deadline);return `<article class="card">
+  <h3>${esc(i.title)}</h3>
+  <span class="tag hot">价值分 ${i.score}</span><span class="tag">${esc(i.cat)}</span><span class="tag ${i.status==='已薅'?'ok':''}">${esc(i.status)}</span>
+  ${d!==null?`<span class="tag ${d<=3?'risk':''}">${d<0?'已过期':d+' 天后截止'}</span>`:''}
+  <div class="meta">价格：${esc(i.price||'-')}${i.orig?' / 原价 '+esc(i.orig):''}<br>来源：${esc(i.source||'-')}
+  ${i.gates?'<br>门槛：'+i.gates.split(',').map(g=>`<span class="tag">${esc(g.trim())}</span>`).join(''):''}
+  ${i.intro?'<br>'+esc(i.intro):''}${i.checkpoint?'<br>卡点：'+esc(i.checkpoint):''}</div>
+  <div class="row">${i.url?`<button onclick="window.open('${esc(i.url)}','_blank')">自己去领</button>`:''}
+  <button onclick="cycle(${i.id})">推进状态</button><button onclick="edit(${i.id})">编辑</button><button onclick="del(${i.id})">删除</button></div></article>`;}).join('');
+ save(KEY,items);
+}
+window.cycle=id=>{const order=['在架','进行中','已薅','忽略'];const i=items.find(x=>x.id===id);i.status=order[(order.indexOf(i.status)+1)%4];render();};
+window.del=id=>{if(confirm('删除这条？')){items=items.filter(x=>x.id!==id);render();}};
+window.edit=id=>{editId=id;const i=items.find(x=>x.id===id);const f=$('#form');
+ ['title','cat','source','price','orig','score','gates','deadline','url','intro','checkpoint'].forEach(k=>f[k].value=i[k]??'');
+ $('#dlgTitle').textContent='编辑优惠';$('#dlg').showModal();};
+$('#add').onclick=()=>{editId=null;$('#form').reset();$('#dlgTitle').textContent='添加优惠';$('#dlg').showModal();};
+$('#form').onsubmit=e=>{const f=e.target;const v={title:f.title.value,cat:f.cat.value,source:f.source.value,price:f.price.value,orig:f.orig.value,score:+f.score.value||0,gates:f.gates.value,deadline:f.deadline.value,url:f.url.value,intro:f.intro.value,checkpoint:f.checkpoint.value};
+ if(editId)Object.assign(items.find(x=>x.id===editId),v);else items.unshift({id:Date.now(),status:'在架',...v});render();};
+$('#q').oninput=render;$('#status').onchange=render;
+$('#exp').onclick=()=>exportJSON('deals.json',items);
+$('#imp').onclick=()=>importJSON(d=>{if(Array.isArray(d)){items=d;render();}});
+render();</script></body></html>
